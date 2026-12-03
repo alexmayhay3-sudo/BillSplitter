@@ -1,4 +1,4 @@
-run-name: BillSplitter APK build
+run-name: BillSplitter APK build - pinned columns and blank inputs
 name: Build Android APK
 on:
   push:
