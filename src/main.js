@@ -29,9 +29,10 @@ function render(){
  const rows=g.members.map(m=>`<tr class="${m.paid?'paidRow':''}">
  <td class="nameCell"><div class="memberIdentity"><span class="avatar">${esc(m.name.trim().charAt(0).toUpperCase()||'?')}</span><div><strong>${esc(m.name)}</strong>${m.notes?'<small>'+esc(m.notes)+'</small>':''}</div></div></td>
  ${g.columns.map(c=>c.mode==='shared'? `<td class="amountCell">${money(amount(g,m,c))}</td>`:`<td><div class="cellStack"><input class="cellInput" data-member="${m.id}" data-column="${c.id}" aria-label="${esc(m.name)} ${esc(c.name)}" type="number" min="0" step="1" value="${Math.round(Number(m.values?.[c.id]||0))}">${noteButton(m.cellNotes?.[c.id],`data-cell-note="${m.id}" data-note-column="${c.id}"`)}</div></td>`).join('')}
- <td class="totalCell">${money(total(g,m))}</td>
+ <td><button class="status ${m.paid?'paidStatus':'unpaidStatus'}" data-pay="${m.id}">${m.paid?'✓ PAID':'UNPAID'}</button></td>
  <td><button class="status ${m.paid?'paidStatus':'unpaidStatus'}" data-pay="${m.id}">${m.paid?'✓ PAID':'UNPAID'}</button></td>
  <td><button class="quiet editBtn" data-edit="${m.id}">•••</button></td></tr>`).join('');
+ <td class="totalCell">${money(total(g,m))}</td>
  document.querySelector('#app').innerHTML=`
  <header class="appbar"><div class="brandmark">₱</div><div class="brandtext"><strong>BillSplitter</strong><small>GROUP EXPENSES, MADE SIMPLE</small></div><button class="round" id="newGroup" title="New group">＋</button></header>
  <main>
@@ -41,8 +42,8 @@ function render(){
   <section class="summaryStrip"><div><span class="summaryIcon">♧</span><small>MEMBERS</small><b>${g.members.length}</b></div><div><span class="summaryIcon">◎</span><small>TOTAL BILL</small><b>${money(sum)}</b></div><div><span class="summaryIcon greenText">✓</span><small>PAID</small><b class="greenText">${money(collected)}</b></div><div><span class="summaryIcon redText">◷</span><small>UNPAID</small><b class="redText">${money(unpaid)}</b></div></section>
   <div class="sheetActions"><button class="primary" id="addMember">＋ Add member</button><button class="secondary" id="addColumn">＋ Add expense</button><button class="secondary exportBtn" id="export">↓ Export</button></div>
   <section class="sheetPanel"><div class="sheetHeading"><div><strong>Expense breakdown</strong><span>Enter shared totals once, or individual amounts per person.</span></div><span class="livePill"><i></i> SAVED ON THIS DEVICE</span></div>
-   <div class="tableScroll"><table class="expenseTable"><thead><tr><th class="stickyName">MEMBER</th>${headers}<th>TOTAL PAYMENT</th><th>STATUS</th><th></th></tr></thead>
-   <tbody><tr class="sharedRow"><td class="stickyName"><strong>SHARED TOTAL</strong><small>Split across members</small></td>${sharedRow}<td class="mutedCell">—</td><td class="mutedCell">—</td><td></td></tr>
+   <div class="tableScroll"><table class="expenseTable"><thead><tr><th class="stickyName">MEMBER</th>${headers}<th>STATUS</th><th></th><th class="stickyTotal">TOTAL PAYMENT</th></tr></thead>
+   <tbody><tr class="sharedRow"><td class="stickyName"><strong>SHARED TOTAL</strong><small>Split across members</small></td>${sharedRow}<td class="mutedCell">—</td><td></td><td class="totalCell mutedCell">—</td></tr>
    ${rows||`<tr><td colspan="${g.columns.length+4}" class="emptyCell">Add your first member to start splitting expenses.</td></tr>`}
    </tbody><tfoot><tr><td class="stickyName"><strong>GROUP TOTAL</strong></td>${g.columns.map(c=>`<td>${money(c.mode==='shared'?Number(g.shared?.[c.id]||0):g.members.reduce((s,m)=>s+Number(m.values?.[c.id]||0),0))}</td>`).join('')}<td class="totalCell">${money(sum)}</td><td colspan="2"></td></tr></tfoot></table></div>
    <div class="sheetHint"><span>ⓘ</span> Shared expenses are rounded to whole pesos per person. Tap the note icon or hover over it to see a note.</div>
